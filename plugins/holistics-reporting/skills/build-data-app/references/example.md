@@ -1,6 +1,6 @@
 # Example Data App
 
-A complete app in the default Holistics look. Save it as an `.html` file without this heading and the code fence.
+A complete app in the default Holistics look. Save the `html` block's contents as an `.html` file.
 
 ```html
 <!doctype html>
@@ -431,4 +431,39 @@ A complete app in the default Holistics look. Save it as an `.html` file without
   </script>
 </body>
 </html>
+```
+
+## Its trusted access
+
+The `trusted_access` this app saves with, as [Trusted access](../SKILL.md#trusted-access) says.
+
+```json
+{
+  "trusted_access": {
+    "queries": [
+      {
+        "query_name": "byRegion",
+        "dataset_uname": "ecommerce",
+        "aql": "explore {\n  dimensions { region: users.region }\n  measures { revenue: orders | sum(orders.amount) }\n  sorts { revenue desc }\n}"
+      },
+      {
+        "query_name": "trend",
+        "dataset_uname": "ecommerce",
+        "aql": "explore {\n  dimensions { period: orders.created_at }\n  measures { revenue: orders | sum(orders.amount) }\n  sorts { period asc }\n}"
+      }
+    ],
+    "filters": [
+      {
+        "dataset_uname": "ecommerce",
+        "model_id": "users",
+        "field_name": "region"
+      },
+      {
+        "dataset_uname": "ecommerce",
+        "model_id": "orders",
+        "field_name": "created_at"
+      }
+    ]
+  }
+}
 ```
