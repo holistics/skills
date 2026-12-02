@@ -1,3 +1,9 @@
+## [0.10.1](https://github.com/holistics/skills/compare/holistics-development-v0.10.0...holistics-development-v0.10.1) (2026-11-24)
+
+### Bug Fixes
+
+* **plugins.development,plugins.reporting:** list proposal choices as numbered options ([0bf0a82](https://github.com/holistics/skills/commit/0bf0a8262a0be669d92f770768d2ba5c7189fbf9))
+
 ## [0.10.0](https://github.com/holistics/skills/compare/holistics-development-v0.9.2...holistics-development-v0.10.0) (2026-11-18)
 
 ### Features

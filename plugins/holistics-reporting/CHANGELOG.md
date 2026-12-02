@@ -1,3 +1,9 @@
+## [0.4.2](https://github.com/holistics/skills/compare/holistics-reporting-v0.4.1...holistics-reporting-v0.4.2) (2026-12-01)
+
+### Bug Fixes
+
+* **plugins.development,plugins.reporting:** list proposal choices as numbered options ([0bf0a82](https://github.com/holistics/skills/commit/0bf0a8262a0be669d92f770768d2ba5c7189fbf9))
+
 ## [0.4.1](https://github.com/holistics/skills/compare/holistics-reporting-v0.4.0...holistics-reporting-v0.4.1) (2026-11-25)
 
 ### Bug Fixes
