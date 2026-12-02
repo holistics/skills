@@ -10,7 +10,9 @@ import, no setup, no await.
   `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
   `is_custom_measure` marks a model measure.
 - `Anfra.user`: `{ id, name, email, role, timezone, permissions: { canViewGeneratedSql, canExportData } }`.
-  The permissions are rendering hints only: the backend re-checks every query as this reader.
+  The permissions are rendering hints only: the backend checks every query. A reader without
+  permission to read a dataset runs only the queries and filters the app's `trusted_access` lists (see
+  [Trusted access](../SKILL.md#trusted-access)).
 - `Anfra.plugins`: the plugins the host installed. See [Plugins](#plugins); never call one beyond `core`.
 
 ## Plugins

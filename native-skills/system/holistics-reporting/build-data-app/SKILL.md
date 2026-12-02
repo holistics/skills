@@ -315,7 +315,8 @@ to click Save when the preview looks right:
   with it.
 
 **Outside the editor, save with `create_data_app`.** The folder the user picks is their approval to save the
-plan agreed in step 2. If it fails, nothing was saved: follow the error's message.
+plan agreed in step 2. Send `trusted_access` with it, as [Trusted access](#trusted-access) says. If
+it fails, nothing was saved: follow the error's message.
 
 On success, hand over the app as the tool's `note` says, if it gave one, and tell the user, in their
 terms:
@@ -330,6 +331,31 @@ If anything is off, ask for:
 - the console panel contents;
 - for a query that errored or looks wrong, its entry in the editor's Inspect panel (state,
   executed AQL, error), and any problems the panel shows on the structure tree.
+
+### Trusted access
+
+A Data App is often shared with viewers who don't have permission to read the datasets it uses:
+the app is how they see that data. For such a viewer the backend runs only the queries, and fills
+only the filter dropdowns, that the app's trusted access lists, and refuses the rest. An app saved
+without it shows those viewers no data. A listed query runs for those viewers as if they could read
+its dataset, so only a user who can read a dataset can list queries and filters on it: the save is
+refused otherwise.
+
+In the editor, the editor's Save builds the lists from the code: send nothing. Outside the editor,
+build `trusted_access` from the finished code for `create_data_app`:
+
+- `queries`: one `{ query_name, dataset_uname, aql }` per `createQuery`: its name, its `dataset`,
+  and its `aql` text. Indentation and blank lines around it don't matter; any other change does,
+  so copy the rest exactly. Expand a constant `${}` to its value. A query whose AQL is built from
+  the reader's choices at run time (a query builder) can't be listed: only viewers who can read its
+  dataset can run it, so tell the user.
+- `filters`: one `{ dataset_uname, model_id, field_name }` per `createFilter` with a `field`: its
+  `dataset` (the app's only dataset when it has none), and the `field` split at its first dot
+  (`users.region` gives `users` and `region`). A filter with `options`, or on a bare metric, gets
+  no entry.
+
+If a uname doesn't exist or the user can't read a listed dataset, nothing is saved: follow the
+error's message.
 
 ## 6. Iterate
 
@@ -361,7 +387,9 @@ import, no setup, no await.
   `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
   `is_custom_measure` marks a model measure.
 - `Anfra.user`: `{ id, name, email, role, timezone, permissions: { canViewGeneratedSql, canExportData } }`.
-  The permissions are rendering hints only: the backend re-checks every query as this reader.
+  The permissions are rendering hints only: the backend checks every query. A reader without
+  permission to read a dataset runs only the queries and filters the app's `trusted_access` lists (see
+  [Trusted access](#trusted-access)).
 - `Anfra.plugins`: the plugins the host installed. See [Plugins](#plugins); never call one beyond `core`.
 
 ## Plugins
@@ -1079,4 +1107,39 @@ parts the agreed plan has, restyled to the agreed look.
   </script>
 </body>
 </html>
+```
+
+## Its trusted access
+
+The `trusted_access` this app saves with, as [Trusted access](#trusted-access) says.
+
+```json
+{
+  "trusted_access": {
+    "queries": [
+      {
+        "query_name": "byRegion",
+        "dataset_uname": "ecommerce",
+        "aql": "explore {\n  dimensions { region: users.region }\n  measures { revenue: orders | sum(orders.amount) }\n  sorts { revenue desc }\n}"
+      },
+      {
+        "query_name": "trend",
+        "dataset_uname": "ecommerce",
+        "aql": "explore {\n  dimensions { period: orders.created_at }\n  measures { revenue: orders | sum(orders.amount) }\n  sorts { period asc }\n}"
+      }
+    ],
+    "filters": [
+      {
+        "dataset_uname": "ecommerce",
+        "model_id": "users",
+        "field_name": "region"
+      },
+      {
+        "dataset_uname": "ecommerce",
+        "model_id": "orders",
+        "field_name": "created_at"
+      }
+    ]
+  }
+}
 ```
