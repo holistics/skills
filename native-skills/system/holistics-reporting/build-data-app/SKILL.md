@@ -2,7 +2,7 @@
 name: build-data-app
 label: Build Data App
 description: |-
-  Build a Holistics Data App, one self-contained HTML page that queries the user's datasets through the `Anfra` SDK and renders them with its own HTML, CSS and JS, and save it with `create_data_app` in a chat, or, in the data app editor, write it there with `write_data_app` and `edit_data_app` (or in the reply, for the user to paste) and leave the save to the user.
+  Build a Holistics Data App, one self-contained HTML page that queries the user's datasets through the `Anfra` SDK and renders them with its own HTML, CSS and JS.
 
   Use when the user asks for a Data App, or a custom page, report or interactive analysis over their datasets saved as an app.
 
@@ -34,7 +34,8 @@ Where you are decides how steps 3, 5 and 6 write and save the code:
 
 | Where you are | Write the code with | Who saves |
 |---|---|---|
-| Outside the editor | `create_data_app` | you, in [step 5](#5-save-and-hand-over) |
+| Outside the editor, with `go_to_create_data_app` | nothing here: open a new app with it, then write as in the editor | the user, with the editor's Save |
+| Outside the editor, without it | `create_data_app` | you, in [step 5](#5-save-and-hand-over) |
 | In the editor | `write_data_app` for the whole code, `edit_data_app` for a change | the user, with the editor's Save |
 | In the editor, with no `write_data_app` tool | your reply, for the user to paste into the editor | the user, with the editor's Save |
 
@@ -43,13 +44,16 @@ saves it. Before you change the code, read it with `read_data_app`, since the us
 it. Write the whole code with `write_data_app`, and change part of it with `edit_data_app`,
 whether or not the app has been saved.
 
+**Outside the editor, with `go_to_create_data_app`, call it once the user approves the plan in
+step 2,** and write no code before the editor opens.
+
 **Outside the editor, `create_data_app` only creates.** To change an existing app, including one you just
 created, call `go_to_edit_data_app` with its id and make the change in the editor. Do NOT call
 `create_data_app` again: it saves a second app. With no `go_to_edit_data_app` tool, tell the user
 you can't change an existing app here.
 
-**No `create_data_app` tool outside the editor** (a non-interactive run, or Data Apps not enabled): tell the
-user you can't create Data Apps here, and stop.
+**Neither `go_to_create_data_app` nor `create_data_app` outside the editor** (a non-interactive run,
+or Data Apps not enabled): tell the user you can't create Data Apps here, and stop.
 
 ## 1. Understand the request
 
