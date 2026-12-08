@@ -269,8 +269,9 @@ do, and ask for a screenshot when the layout matters.
 ## 5. Save and hand over
 
 Save with `create_data_app`: `title`, the whole document as `code`, an optional `description`,
-and `overwrite_app_id` when changing an existing app. Leave out `category_id`: the app is saved at
-the root, and the user can move it. Give the user the returned URL.
+`trusted_access` (see [Trusted access](#trusted-access)), and `overwrite_app_id` when changing an
+existing app. Leave out `category_id`: the app is saved at the root, and the user can move it. Give
+the user the returned URL.
 
 Tell them, in their terms:
 
@@ -285,6 +286,32 @@ If anything is off, ask for:
 - for a query that errored or looks wrong, its entry in the editor's Inspect panel (state,
   executed AQL, error), and any problems the panel shows on the structure tree.
 
+### Trusted access
+
+A Data App is often shared with viewers who don't have permission to read the datasets it uses:
+the app is how they see that data. For such a viewer the backend runs only the queries, and fills
+only the filter dropdowns, that the app's trusted access lists, and refuses the rest. An app saved
+without it shows those viewers no data. A listed query runs for those viewers as if they could read
+its dataset, so only a user who can read a dataset can list queries and filters on it: the save is
+refused otherwise.
+
+Build `trusted_access` from the finished code:
+
+- `queries`: one `{ query_name, dataset_uname, aql }` per `createQuery`: its name, its `dataset`,
+  and its `aql` text. Indentation and blank lines around it don't matter; any other change does,
+  so copy the rest exactly. Expand a constant `${}` to its value. A query whose AQL is built from
+  the reader's choices at run time (a query builder) can't be listed: only viewers who can read its
+  dataset can run it, so tell the user.
+- `filters`: one `{ dataset_uname, model_id, field_name }` per `createFilter` with a `field`: its
+  `dataset` (the app's only dataset when it has none), and the `field` split at its first dot
+  (`users.region` gives `users` and `region`). A filter with `options`, or on a bare metric, gets
+  no entry.
+
+Send it on every save, overwrites included, rebuilt from the file being saved. An overwrite without
+it leaves the lists unchanged, so they keep any query the new code removed and miss any it added.
+If a uname doesn't exist or the user can't read a listed dataset, nothing is saved: follow the
+error's message.
+
 ## 6. Iterate
 
 Read their report against [api.md](references/api.md#errors), and compare a misbehaving query's
@@ -296,5 +323,5 @@ the example's error banner names the line where it failed.
 Change the smallest thing that explains the problem, and restate a change first if it alters what a
 number means. Validate any changed query again, then save the whole updated file to the same app
 with `create_data_app` and its ID as `overwrite_app_id`: without it, each call makes a new Data
-App. Preserve `prompt` and `createdAt`, refresh `model`, `effort` and `updatedAt`, and repeat until
-the user says it's done.
+App. Send `trusted_access` rebuilt from the updated file. Preserve `prompt` and `createdAt`,
+refresh `model`, `effort` and `updatedAt`, and repeat until the user says it's done.
