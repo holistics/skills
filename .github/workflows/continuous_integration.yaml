@@ -7,9 +7,15 @@ concurrency:
   group: continuous_integration-${{ github.head_ref }} # current working branch
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     uses: ./.github/workflows/test.yaml
+    permissions:
+      contents: read
+      pull-requests: read
     secrets: inherit
 
   test_passed:
