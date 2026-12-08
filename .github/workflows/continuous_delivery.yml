@@ -18,7 +18,7 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: re-actors/alls-green@release/v1
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # ratchet:re-actors/alls-green@release/v1
         with:
           jobs: ${{ toJSON(needs) }}
 
@@ -31,10 +31,10 @@ jobs:
       marketplace: ${{ steps.filter.outputs.marketplace_any_changed }}
       native_skills: ${{ steps.filter.outputs.native_skills_any_changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
           fetch-depth: 2
-      - uses: tj-actions/changed-files@v45
+      - uses: tj-actions/changed-files@48d8f15b2aaa3d255ca5af3eba4870f807ce6b3c # ratchet:tj-actions/changed-files@v45
         id: filter
         with:
           files_yaml: |
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: needs.changes.outputs.holistics_development == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
           ssh-key: ${{ secrets.HOLISTICS_DEPLOY_KEY }}
       - name: Tag version for holistics-development
@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: needs.changes.outputs.holistics_reporting == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
           ssh-key: ${{ secrets.HOLISTICS_DEPLOY_KEY }}
       - name: Tag version for holistics-reporting
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: needs.changes.outputs.holistics_migrate_power_bi == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
           ssh-key: ${{ secrets.HOLISTICS_DEPLOY_KEY }}
       - name: Tag version for holistics-migrate-power-bi
@@ -103,7 +103,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: needs.changes.outputs.marketplace == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
           ssh-key: ${{ secrets.HOLISTICS_DEPLOY_KEY }}
       - name: Tag version for marketplace
