@@ -35,14 +35,15 @@ Static text with no live data isn't a VizBlock — that's a TextBlock.
 
 ## Workflow
 
-Per block:
+Per block, new or edited:
 
 1. **Read the dataset** — `fetch_dataset` for the real measures and dimensions. Bind only fields you have read.
-2. **Decide the analytics task and the viz type yourself** (Output → *Choosing the viz type*) — leave the type unstated and generate_viz picks one. A chart form no built-in covers goes to the build-custom-chart skill instead.
-3. **Get the explore** — `generate_aql`; generate_viz consumes an AQL explore, not a field list.
-4. **Write the `query`** — name the viz type, which field plays which role, the number/date formatting, and what to leave out (Conventions → *A VizBlock owns its data and shape*), since it defaults anything unstated. Retrying after an error? Include the error text — it self-corrects from it.
-5. **Check what comes back** — give a `MetricKpi` its block-level `settings { hide_label: true }`, wrap the result in the `VizBlock`, and `execute_viz` to validate. Fix every code diagnostic.
-6. **Deliver** — each block as name + viz type + the question it answers + any date field it carries, with the field reference.
+2. **When editing, read the block itself** — its viz type, fields, series, and settings.
+3. **Decide the analytics task and the viz type yourself** (Output → *Choosing the viz type*) — leave the type unstated and generate_viz picks one. A chart form no built-in covers goes to the build-custom-chart skill instead. Adding an analysis to a series (trend line, …)? Follow the add-common-analysis skill. When editing, work out what the request changes and what it leaves alone.
+4. **Get the explore** — `generate_aql`; generate_viz consumes an AQL explore, not a field list.
+5. **Write the `query`** — name the viz type, which field plays which role, the number/date formatting, and what to leave out (Conventions → *A VizBlock owns its data and shape*), since it defaults anything unstated. When editing, restate the current viz, then the change — a `query` that states only the change rebuilds the chart without the rest. Retrying after an error? Include the error text — it self-corrects from it.
+6. **Check what comes back** — give a `MetricKpi` its block-level `settings { hide_label: true }`, wrap the result in the `VizBlock`, and `execute_viz` to validate. Fix every code diagnostic. When editing, compare with the original block: anything changed or removed that the user didn't ask for is a mistake — restore it. If the request could mean either keeping or replacing the original, ask instead of guessing.
+7. **Deliver** — each block as name + viz type + the question it answers + any date field it carries, with the field reference. When editing, also say what you kept, changed, and removed.
 
 ## Output
 
@@ -87,6 +88,7 @@ Only the `query` differs by type. A built-in needs the data and the viz type; a 
 
 * **Prefer `CombinationChart` for any line, area, column, or bar chart.** Combination Chart is Holistics' superset of those four — it renders line, area, column, and bar series (with per-series type), so one viz type covers every trend and every category comparison/ranking. Preferring it keeps charts consistent to theme and lets a chart later gain a second measure, a dual axis, or a mixed column+line without swapping types. Ask generate_viz for a `CombinationChart` and set each series' display (line/area/column/bar) to the analytics task — not a standalone `LineChart`/`AreaChart`/`ColumnChart`/`BarChart`. (Part-to-whole stays `PieChart`; the non-cartesian types — map, funnel, radar, gauge, scatter — are unaffected.)
 * **A VizBlock owns its data and shape; the theme and the controls own the rest.** generate_viz builds each chart as a *standalone report*, so what comes back carries decoration and a self-contained time window that a block on a dashboard usually shouldn't keep. One test covers both: *would the theme or a control otherwise provide this?* If yes, drop it. If removing it changes what the chart **says**, keep it — which is why a filter that's part of what the chart fundamentally is (a returns chart is by definition `status = returned`) stays, while one that merely restates what a control filters goes. **A user instruction outranks the test** — asked for this one chart in brand red, or pinned to last 30 days regardless of the date filter, keep it and say so in the handoff.
+* **Top / bottom N** ("top 5 categories", "bottom 10 products") — ask generate_viz for a Top N filter on the dimension, ranked by the metric: `filter { field: r(<dimension>) operator: 'top' value: N options { rank_by { field: r(<metric>) } } }` (`'bottom'` for bottom N). Viewers can change N in the filter. Not a `rank()` calculation with a filter, and not `row_limit` or `limit`.
 * **MetricKpi** blocks get `settings { hide_label: true }` at the block level (a sibling of `viz:`) — and no other block setting.
 * **Prose** that may contain apostrophes or span lines (viz labels, descriptions, DCB template text) goes in `@md … ;;` heredocs, not single quotes.
 * **Layout is build-dashboard's job.** On a fresh build, supply only the blocks; build-dashboard positions them. When adding a block to an existing dashboard standalone, place it and recompute the canvas height (as build-dashboard-controls does for controls).
