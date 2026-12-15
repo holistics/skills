@@ -6,7 +6,7 @@ description: |-
 
   Use when the user asks for a trend or a comparison with an earlier period — on an existing chart or as a new question.
 
-  Typical phrasings: add a trend line, show the trend, add a moving average, smooth the line with a rolling average, compare with last year, how did X do this year vs last year, year-over-year, month-over-month, add period-over-period.
+  Typical phrasings: add a trend line, show the trend, add a moving average, compare with last year, how did X do this year vs last year, year-over-year, month-over-month, add period-over-period.
 
   Do NOT trigger for a chart or question with no trend or period comparison, or for flagging unusual values (anomaly detection).
 user-invocable: false
@@ -25,7 +25,7 @@ Most trend requests keep the raw series; a few want the trend alone. When unsure
 * **Keep the raw series** — "add a trend line", "show the trend on this chart", "is revenue trending up?"
 * **Trend alone** — "show only the trend line", "replace the columns with a trend line"
 
-A trend line is a regression fit, or a moving average when the user asks for one ("add a 7-day moving average", "smooth the line with a rolling average"). Build the moving average as a trend line only when the chart is not stacked.
+A trend line is a regression fit, or a moving average when the user asks for one ("add a 7-day moving average"). Build the moving average as a trend line only when the chart is not stacked.
 
 Hard requirements:
 
