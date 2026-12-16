@@ -51,7 +51,7 @@ Do not build the PoP if either of these holds — tell the user why and what to 
 
 When the user wants viewers to switch the comparison on a dashboard, use a `PopBlock` through the build-dashboard-controls skill instead. If the viz is already wired to a `PopInteraction`, warn that the dashboard comparison also applies to the new PoP series.
 
-On a `MetricKpi`, add no series: ask generate_viz for the KPI's own comparison, `compare_value: VizPopSettings { field: r(<date field>) value: RelativePopValue { duration: N granularity: '<unit>' } }` with `settings { display_mode: 'compare_by_percent' }`, not `relative_period` metrics. N and the unit come from requirement 4; the unit is `day`, `week`, `month`, `quarter` or `year`. Requirement 2 still applies; requirements 3, 5 and 6 do not. Verify that the result has a value and a comparison column.
+On a `MetricKpi`, add no series: ask generate_viz for the KPI's own comparison, `compare_value: VizPopSettings { field: r(<date field>) value: RelativePopValue { duration: N granularity: '<unit>' } }` with `settings { display_mode: 'compare_by_percent' }`, not `relative_period` metrics. N and the unit come from requirement 4; the unit is `day`, `week`, `month`, `quarter` or `year`. Requirement 2 still applies; requirements 3, 5 and 6 do not. Verify that the result has both the current value and the previous-period value.
 
 Hard requirements:
 
