@@ -68,6 +68,7 @@ jobs:
   tag_holistics_development:
     needs: [test_passed, changes]
     runs-on: ubuntu-24.04
+    environment: release
     if: needs.changes.outputs.holistics_development == 'true'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
@@ -81,6 +82,7 @@ jobs:
   tag_holistics_reporting:
     needs: [test_passed, changes]
     runs-on: ubuntu-24.04
+    environment: release
     if: needs.changes.outputs.holistics_reporting == 'true'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
@@ -94,6 +96,7 @@ jobs:
   tag_holistics_migrate_power_bi:
     needs: [test_passed, changes]
     runs-on: ubuntu-24.04
+    environment: release
     if: needs.changes.outputs.holistics_migrate_power_bi == 'true'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
@@ -107,6 +110,7 @@ jobs:
   tag_marketplace:
     needs: [test_passed, changes]
     runs-on: ubuntu-24.04
+    environment: release
     if: needs.changes.outputs.marketplace == 'true'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
