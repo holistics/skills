@@ -35,7 +35,6 @@ jobs:
       holistics_reporting: ${{ steps.filter.outputs.holistics_reporting_any_changed }}
       holistics_migrate_power_bi: ${{ steps.filter.outputs.holistics_migrate_power_bi_any_changed }}
       marketplace: ${{ steps.filter.outputs.marketplace_any_changed }}
-      native_skills: ${{ steps.filter.outputs.native_skills_any_changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ratchet:actions/checkout@v4
         with:
@@ -52,8 +51,6 @@ jobs:
               - 'plugins/holistics-migrate-power-bi/.claude-plugin/plugin.json'
             marketplace:
               - '.claude-plugin/marketplace.json'
-            native_skills:
-              - 'native-skills/**'
       # Only print the *_any_changed flags: the full outputs include every changed file path,
       # which can exceed the env var size limit ("Argument list too long") on large pushes.
       - name: Show changes
@@ -62,7 +59,6 @@ jobs:
           echo "holistics_reporting=${{ steps.filter.outputs.holistics_reporting_any_changed }}"
           echo "holistics_migrate_power_bi=${{ steps.filter.outputs.holistics_migrate_power_bi_any_changed }}"
           echo "marketplace=${{ steps.filter.outputs.marketplace_any_changed }}"
-          echo "native_skills=${{ steps.filter.outputs.native_skills_any_changed }}"
         shell: bash
 
   tag_holistics_development:
@@ -118,11 +114,3 @@ jobs:
           ssh-key: ${{ secrets.HOLISTICS_DEPLOY_KEY }}
       - name: Tag version for marketplace
         uses: ./.github/actions/tag_version_marketplace
-
-  release_native_skills_latest:
-    needs: [test_passed, changes]
-    if: needs.changes.outputs.native_skills == 'true'
-    uses: ./.github/workflows/release_native_skills_latest.yaml
-    permissions:
-      contents: write
-    secrets: inherit
