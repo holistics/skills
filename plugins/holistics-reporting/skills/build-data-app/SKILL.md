@@ -117,8 +117,9 @@ as in the example.
 
 Done when the file holds every part of the approved plan and nothing else, every part is marked,
 each query renders all four states, every CDN asset carries its hash, the example's error banner
-script is kept before every other script, and the metadata block has all five fields with known
-values or explicit `null`s.
+script is kept before every other script, the [dataset list](#dataset-list) names exactly the
+datasets the code uses, and the metadata block has all five fields with known values or explicit
+`null`s.
 
 ### Sandbox
 
@@ -154,6 +155,28 @@ Use names exactly as `fetch_dataset` gives them:
 - If a number the app needs has no field or metric, declare it as a query-local metric in the AQL.
   If AQL can't express it, tell the user it needs adding to the dataset; never compute it in
   JavaScript.
+
+### Dataset list
+
+List every dataset the app uses in one tag in `<head>`, by the names `dataset:` takes, separated by
+spaces:
+
+```html
+<meta name="anfra-datasets" content="ecommerce marketing">
+```
+
+- The app can't use a dataset the tag doesn't list. Holistics refuses to save an app that has no tag,
+  or lists a dataset the person saving can't read.
+- List what the code uses and nothing else: every `dataset:` in `createQuery` and `createFilter`,
+  including those a user's choice adds later, and every dataset it only reads from `Anfra.datasets`,
+  as a metric catalog does. With none, write `content=""`.
+- When a change adds or drops a dataset, update the tag in the same change. If the file has no tag,
+  add it.
+- If a save is refused over a listed dataset, the message is the same for a wrong name and for one the
+  user can't read:
+  - First check the name against `fetch_dataset`, and fix it if it's wrong.
+  - If the name is right, ask the user to choose: get access, or drop the parts that use the dataset.
+    Never remove only its name, which breaks those parts for everyone.
 
 ### Queries
 
@@ -260,17 +283,25 @@ Then by look:
    `fetch_dataset`.
 2. **Match the plan:** its screens, interactions and layout are built as agreed, and nothing else.
 3. **Render it if you have a browser** (headless Chrome, Playwright), with a stub `Anfra` built
-   from `fetch_dataset` (`datasets`, a `user`, and queries that return one made-up row). It catches
-   syntax errors, crashes and broken layout, not AQL errors.
+   from `fetch_dataset`:
+   - It has `datasets`, a `user`, and queries that return one made-up row.
+   - Its `datasets` holds only the names in the app's `anfra-datasets` tag, and `createQuery` and
+     `createFilter` throw on any other.
+   - It catches syntax errors, crashes, a wrong dataset list and broken layout, not AQL errors.
 
 If you have not rendered the app, don't tell the user how it looks: say what the code is meant to
 do, and ask for a screenshot when the layout matters.
 
 ## 5. Save and hand over
 
-Save with `create_data_app`: `title`, the whole document as `code`, an optional `description`,
-and `overwrite_app_id` when changing an existing app. Leave out `category_id`: the app is saved at
-the root, and the user can move it. Give the user the returned URL.
+Save with `create_data_app`:
+
+- Pass `title`, the whole document as `code`, an optional `description`, and `overwrite_app_id` when
+  changing an existing app.
+- Leave out `category_id`: the app is saved at the root, and the user can move it.
+- If the save is refused over a listed dataset, do what [Dataset list](#dataset-list) says.
+
+Give the user the returned URL.
 
 Tell them, in their terms:
 

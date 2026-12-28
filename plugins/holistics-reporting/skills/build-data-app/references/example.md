@@ -38,6 +38,7 @@ A complete app in the default Holistics look. Save it as an `.html` file without
       });
     })();
   </script>
+  <meta name="anfra-datasets" content="ecommerce">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sales Overview</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css"

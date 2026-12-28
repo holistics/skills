@@ -145,8 +145,8 @@ as in the example.
 Done when the file keeps to the size rules below, holds every part of the approved plan and
 nothing else, every part is marked, each query renders all four states and ran once through
 `execute_aql` without error, every CDN asset carries its hash, the example's error banner script
-is kept before every other script, and the metadata block has all five fields with known values or
-explicit `null`s.
+is kept before every other script, the [dataset list](#dataset-list) names exactly the datasets the
+code uses, and the metadata block has all five fields with known values or explicit `null`s.
 
 ### Fit it in one reply
 
@@ -197,6 +197,29 @@ Use names exactly as `fetch_dataset` gives them:
 - If a number the app needs has no field or metric, declare it as a query-local metric in the AQL.
   If AQL can't express it, tell the user it needs adding to the dataset; never compute it in
   JavaScript.
+
+### Dataset list
+
+List every dataset the app uses in one tag in `<head>`, by the names `dataset:` takes, separated by
+spaces:
+
+```html
+<meta name="anfra-datasets" content="ecommerce marketing">
+```
+
+- The app can't use a dataset the tag doesn't list. Holistics refuses to save an app that has no tag,
+  or lists a dataset the person saving can't read. `write_data_app` and `edit_data_app` don't check
+  the tag, so the user would be the one to hit a mistake, in the preview or on Save.
+- List what the code uses and nothing else: every `dataset:` in `createQuery` and `createFilter`,
+  including those a user's choice adds later, and every dataset it only reads from `Anfra.datasets`,
+  as a metric catalog does. With none, write `content=""`.
+- When a change adds or drops a dataset, update the tag in the same change. If the file has no tag,
+  add it.
+- If a save is refused over a listed dataset, the message is the same for a wrong name and for one the
+  user can't read:
+  - First check the name against `fetch_dataset`, and fix it if it's wrong.
+  - If the name is right, ask the user to choose: get access, or drop the parts that use the dataset.
+    Never remove only its name, which breaks those parts for everyone.
 
 ### Queries
 
@@ -314,8 +337,11 @@ to click Save when the preview looks right:
 - Without it, give the whole file in one code block, and tell the user to replace the editor's code
   with it.
 
-**Outside the editor, save with `create_data_app`.** The folder the user picks is their approval to save the
-plan agreed in step 2. If it fails, nothing was saved: follow the error's message.
+**Outside the editor, save with `create_data_app`:**
+
+- The folder the user picks is their approval to save the plan agreed in step 2.
+- If it fails, nothing was saved: follow the error's message.
+- If the save is refused over a listed dataset, do what [Dataset list](#dataset-list) says instead.
 
 On success, hand over the app as the tool's `note` says, if it gave one, and tell the user, in their
 terms:
@@ -356,10 +382,14 @@ import, no setup, no await.
 
 ## Environment
 
-- `Anfra.datasets`: `Record<key, descriptor>`, the datasets this reader can use, keyed by what a
-  query's `dataset:` takes. A descriptor is
-  `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
-  `is_custom_measure` marks a model measure.
+- `Anfra.datasets`: `Record<key, descriptor>`, the datasets the app declares in its `anfra-datasets`
+  tag, keyed by what a query's `dataset:` takes.
+  - A descriptor is
+    `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
+    `is_custom_measure` marks a model measure.
+  - For a declared dataset this reader can't read, the descriptor includes only its `name`, empty
+    `data_models` and `metrics`, and `permissions.can_query: false`. Declaring a query or filter on it
+    works, and running it fails with `forbidden`.
 - `Anfra.user`: `{ id, name, email, role, timezone, permissions: { canViewGeneratedSql, canExportData } }`.
   The permissions are rendering hints only: the backend re-checks every query as this reader.
 - `Anfra.plugins`: the plugins the host installed. See [Plugins](#plugins); never call one beyond `core`.
@@ -542,8 +572,11 @@ await region.loadOptions();        // or loadOptions('ap') to search; then read 
 const tier = app.createFilter('tier', { type: 'string', options: ['Gold', 'Silver'] });
 ```
 
-Always pass `dataset:` alongside `field:`. It is only optional when the reader can see exactly one
-dataset, which is rare.
+Always pass `dataset:` alongside `field:`. Without it, the result depends on how many datasets the
+`anfra-datasets` tag lists:
+
+- **Exactly one:** valid, the filter uses that dataset. It breaks once the tag lists a second.
+- **None, or several:** not valid, `createFilter` throws a `ValidationError`.
 
 Set a filter's value with a **condition**, then call `execute()`:
 
@@ -633,15 +666,15 @@ Every error has `message`, and `entity`, the query or control it concerns.
 
 | Code | Scope | When | What to do |
 | --- | --- | --- | --- |
-| `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): unknown dataset, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names. It surfaces as an uncaught error in the console. |
+| `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): a dataset that is unknown or missing from the `anfra-datasets` tag, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names, or the tag. It surfaces as an uncaught error in the console. |
 | `query_invalid` | user | Stored on `query.error`: the server refused the AQL, a mapped field or an operator. | Read the message, which names the AQL problem or the bad entry (`filters[0].field`); fix the AQL or the mapping. |
 | `query_failed` | user | Stored on `query.error`: the query ran and failed, a data source error included. | Read the message; fix the AQL, or show the message. |
-| `forbidden` / `unauthenticated` | user | This reader can't see the data / their session is gone. | Render "no access" or "sign in again", not a failure. |
+| `forbidden` / `unauthenticated` | user | This reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has / their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
 | `invalid_request` | client | A call the app made wrong, such as a query on a dataset the app wasn't given. | Fix the call it names. |
 | `connection_failed`, `internal_server_error`, `call_failed` | server | The server couldn't be reached, or failed. | Show "couldn't load" with a Retry that calls `app.execute()`, which reruns only the failed queries. |
 
 Treat a code not listed here by its `scope`. A query's error is stored on the query, never thrown;
-`fetchMore` rejects with one.
+`fetchMore` and `loadOptions` reject with one.
 
 ---
 
@@ -686,6 +719,7 @@ parts the agreed plan has, restyled to the agreed look.
       });
     })();
   </script>
+  <meta name="anfra-datasets" content="ecommerce">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sales Overview</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css"

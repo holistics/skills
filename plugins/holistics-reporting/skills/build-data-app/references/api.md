@@ -5,10 +5,14 @@ import, no setup, no await.
 
 ## Environment
 
-- `Anfra.datasets`: `Record<key, descriptor>`, the datasets this reader can use, keyed by what a
-  query's `dataset:` takes. A descriptor is
-  `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
-  `is_custom_measure` marks a model measure.
+- `Anfra.datasets`: `Record<key, descriptor>`, the datasets the app declares in its `anfra-datasets`
+  tag, keyed by what a query's `dataset:` takes.
+  - A descriptor is
+    `{ name, label, data_models: [{ name, label, fields: [{ name, label, type, is_custom_measure }] }], metrics: [{ name, label, type }] }`:
+    `is_custom_measure` marks a model measure.
+  - For a declared dataset this reader can't read, the descriptor includes only its `name`, empty
+    `data_models` and `metrics`, and `permissions.can_query: false`. Declaring a query or filter on it
+    works, and running it fails with `forbidden`.
 - `Anfra.user`: `{ id, name, email, role, timezone, permissions: { canViewGeneratedSql, canExportData } }`.
   The permissions are rendering hints only: the backend re-checks every query as this reader.
 - `Anfra.plugins`: the plugins the host installed. See [Plugins](#plugins); never call one beyond `core`.
@@ -191,8 +195,11 @@ await region.loadOptions();        // or loadOptions('ap') to search; then read 
 const tier = app.createFilter('tier', { type: 'string', options: ['Gold', 'Silver'] });
 ```
 
-Always pass `dataset:` alongside `field:`. It is only optional when the reader can see exactly one
-dataset, which is rare.
+Always pass `dataset:` alongside `field:`. Without it, the result depends on how many datasets the
+`anfra-datasets` tag lists:
+
+- **Exactly one:** valid, the filter uses that dataset. It breaks once the tag lists a second.
+- **None, or several:** not valid, `createFilter` throws a `ValidationError`.
 
 Set a filter's value with a **condition**, then call `execute()`:
 
@@ -282,12 +289,12 @@ Every error has `message`, and `entity`, the query or control it concerns.
 
 | Code | Scope | When | What to do |
 | --- | --- | --- | --- |
-| `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): unknown dataset, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names. It surfaces as an uncaught error in the console. |
+| `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): a dataset that is unknown or missing from the `anfra-datasets` tag, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names, or the tag. It surfaces as an uncaught error in the console. |
 | `query_invalid` | user | Stored on `query.error`: the server refused the AQL, a mapped field or an operator. | Read the message, which names the AQL problem or the bad entry (`filters[0].field`); fix the AQL or the mapping. |
 | `query_failed` | user | Stored on `query.error`: the query ran and failed, a data source error included. | Read the message; fix the AQL, or show the message. |
-| `forbidden` / `unauthenticated` | user | This reader can't see the data / their session is gone. | Render "no access" or "sign in again", not a failure. |
+| `forbidden` / `unauthenticated` | user | This reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has / their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
 | `invalid_request` | client | A call the app made wrong, such as a query on a dataset the app wasn't given. | Fix the call it names. |
 | `connection_failed`, `internal_server_error`, `call_failed` | server | The server couldn't be reached, or failed. | Show "couldn't load" with a Retry that calls `app.execute()`, which reruns only the failed queries. |
 
 Treat a code not listed here by its `scope`. A query's error is stored on the query, never thrown;
-`fetchMore` rejects with one.
+`fetchMore` and `loadOptions` reject with one.
