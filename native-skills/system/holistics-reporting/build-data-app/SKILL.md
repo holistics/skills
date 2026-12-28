@@ -247,6 +247,8 @@ element each query and control draws into.
   distinct "you don't have access" for `error.code === 'forbidden'`), and success with no rows
   ("No sales this week", never a bare zero). A screen that waits on a pick says so ("Pick a rep to see their
   deals").
+- Catch each filter's `loadOptions()` separately and show the error in its dropdown. A single filter load
+  error (like no access to the dataset) should not stop the other filters.
 - Show the result of every interaction: a selection is visible (dimmed marks, a highlighted row, a
   chip) and can be cleared, and the page always shows the active tab or step, the filters applied
   and the way back from a drill or panel.
