@@ -100,7 +100,7 @@ Native skills can't read plugin settings (`${user_config.*}`) or files bundled n
 
 * `native-skills/system/holistics-common/build-visualizations/` — always uses `generate_aql` → `generate_viz`; the plugin version (`plugins/holistics-development/skills/build-visualizations/`) adds the authoring-mode switch and the `viz` skill.
 * `native-skills/system/holistics-common/build-dashboard/` — ends the proposal with `#opt` links, which only Holistics AI's chat turns into buttons; the plugin version (`plugins/holistics-development/skills/build-dashboard/`) lists numbered options instead, since other clients render the links unclickable.
-* `native-skills/system/holistics-reporting/build-data-app/` — the plugin skill (`plugins/holistics-reporting/skills/build-data-app/`) with `api.md` and `example.md` inlined; it reads datasets with `list_datasets` / `fetch_dataset`, writes AQL with `generate_aql` / `execute_aql`, and saves with `create_data_app` within one reply's size limit. The plugin version writes AQL with the `aql` skill and checks it with `validate_aql`.
+* `native-skills/system/holistics-reporting/build-data-app/` — the plugin skill (`plugins/holistics-reporting/skills/build-data-app/`) with `api.md` and `example.md` inlined; it reads datasets with `list_datasets` / `fetch_dataset`, writes AQL with `generate_aql` / `execute_aql`, and writes the code in the editor with `write_data_app` / `edit_data_app` (a new app opened there by `go_to_create_data_app`), or saves it from chat with `create_data_app` when that tool is absent, within one reply's size limit. The plugin version writes AQL with the `aql` skill and checks it with `validate_aql`.
 
 ## Sub-agents
 
