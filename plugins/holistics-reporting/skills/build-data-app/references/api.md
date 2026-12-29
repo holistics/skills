@@ -292,7 +292,7 @@ Every error has `message`, and `entity`, the query or control it concerns.
 | `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): a dataset that is unknown or missing from the `anfra-datasets` tag, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names, or the tag. It surfaces as an uncaught error in the console. |
 | `query_invalid` | user | Stored on `query.error`: the server refused the AQL, a mapped field or an operator. | Read the message, which names the AQL problem or the bad entry (`filters[0].field`); fix the AQL or the mapping. |
 | `query_failed` | user | Stored on `query.error`: the query ran and failed, a data source error included. | Read the message; fix the AQL, or show the message. |
-| `forbidden` / `unauthenticated` | user | This reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has / their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
+| `forbidden` / `unauthenticated` | user | `forbidden`: this reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has. `unauthenticated`: their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
 | `invalid_request` | client | A call the app made wrong, such as a query on a dataset the app wasn't given. | Fix the call it names. |
 | `connection_failed`, `internal_server_error`, `call_failed` | server | The server couldn't be reached, or failed. | Show "couldn't load" with a Retry that calls `app.execute()`, which reruns only the failed queries. |
 

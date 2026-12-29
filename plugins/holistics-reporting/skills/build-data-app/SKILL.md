@@ -115,11 +115,15 @@ render function, `execute()`, then wire controls and clicks to set state and `ex
 Keep the look (styles, markup, chart theme) apart from the SDK wiring. Charts default to ECharts 6,
 as in the example.
 
-Done when the file holds every part of the approved plan and nothing else, every part is marked,
-each query renders all four states, every CDN asset carries its hash, the example's error banner
-script is kept before every other script, the [dataset list](#dataset-list) names exactly the
-datasets the code uses, and the metadata block has all five fields with known values or explicit
-`null`s.
+Done when all of these are true:
+
+- the file holds every part of the approved plan and nothing else;
+- every part is marked;
+- each query renders all four states;
+- every CDN asset carries its hash;
+- the example's error banner script is kept before every other script;
+- the [dataset list](#dataset-list) names exactly the datasets the code uses;
+- the metadata block has all five fields with known values or explicit `null`s.
 
 ### Sandbox
 
@@ -167,13 +171,14 @@ spaces:
 
 - The app can't use a dataset the tag doesn't list. Holistics refuses to save an app that has no tag,
   or lists a dataset the person saving can't read.
-- List what the code uses and nothing else: every `dataset:` in `createQuery` and `createFilter`,
-  including those a user's choice adds later, and every dataset it only reads from `Anfra.datasets`,
-  as a metric catalog does. With none, write `content=""`.
+- List what the code uses and nothing else:
+  - every `dataset:` in `createQuery` and `createFilter`, including those a user's choice adds later;
+  - every dataset it only reads from `Anfra.datasets`, as a metric catalog does.
+- If the code uses no dataset, write `content=""`.
 - When a change adds or drops a dataset, update the tag in the same change. If the file has no tag,
   add it.
-- If a save is refused over a listed dataset, the message is the same for a wrong name and for one the
-  user can't read:
+- If a save is refused over a listed dataset, the message doesn't say whether the name is wrong or the
+  user can't read that dataset:
   - First check the name against `fetch_dataset`, and fix it if it's wrong.
   - If the name is right, ask the user to choose: get access, or drop the parts that use the dataset.
     Never remove only its name, which breaks those parts for everyone.
@@ -289,7 +294,8 @@ Then by look:
    - It has `datasets`, a `user`, and queries that return one made-up row.
    - Its `datasets` holds only the names in the app's `anfra-datasets` tag, and `createQuery` and
      `createFilter` throw on any other.
-   - It catches syntax errors, crashes, a wrong dataset list and broken layout, not AQL errors.
+   - Rendering catches syntax errors, crashes, a missing dataset declaration and broken layout, not AQL
+     errors.
 
 If you have not rendered the app, don't tell the user how it looks: say what the code is meant to
 do, and ask for a screenshot when the layout matters.

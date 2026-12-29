@@ -142,11 +142,16 @@ render function, `execute()`, then wire controls and clicks to set state and `ex
 Keep the look (styles, markup, chart theme) apart from the SDK wiring. Charts default to ECharts 6,
 as in the example.
 
-Done when the file keeps to the size rules below, holds every part of the approved plan and
-nothing else, every part is marked, each query renders all four states and ran once through
-`execute_aql` without error, every CDN asset carries its hash, the example's error banner script
-is kept before every other script, the [dataset list](#dataset-list) names exactly the datasets the
-code uses, and the metadata block has all five fields with known values or explicit `null`s.
+Done when all of these are true:
+
+- the file keeps to the size rules below;
+- it holds every part of the approved plan and nothing else;
+- every part is marked;
+- each query renders all four states and ran once through `execute_aql` without error;
+- every CDN asset carries its hash;
+- the example's error banner script is kept before every other script;
+- the [dataset list](#dataset-list) names exactly the datasets the code uses;
+- the metadata block has all five fields with known values or explicit `null`s.
 
 ### Fit it in one reply
 
@@ -210,13 +215,14 @@ spaces:
 - The app can't use a dataset the tag doesn't list. Holistics refuses to save an app that has no tag,
   or lists a dataset the person saving can't read. `write_data_app` and `edit_data_app` don't check
   the tag, so the user would be the one to hit a mistake, in the preview or on Save.
-- List what the code uses and nothing else: every `dataset:` in `createQuery` and `createFilter`,
-  including those a user's choice adds later, and every dataset it only reads from `Anfra.datasets`,
-  as a metric catalog does. With none, write `content=""`.
+- List what the code uses and nothing else:
+  - every `dataset:` in `createQuery` and `createFilter`, including those a user's choice adds later;
+  - every dataset it only reads from `Anfra.datasets`, as a metric catalog does.
+- If the code uses no dataset, write `content=""`.
 - When a change adds or drops a dataset, update the tag in the same change. If the file has no tag,
   add it.
-- If a save is refused over a listed dataset, the message is the same for a wrong name and for one the
-  user can't read:
+- If a save is refused over a listed dataset, the message doesn't say whether the name is wrong or the
+  user can't read that dataset:
   - First check the name against `fetch_dataset`, and fix it if it's wrong.
   - If the name is right, ask the user to choose: get access, or drop the parts that use the dataset.
     Never remove only its name, which breaks those parts for everyone.
@@ -671,7 +677,7 @@ Every error has `message`, and `entity`, the query or control it concerns.
 | `declaration_invalid` | client | Thrown synchronously while declaring (a `ValidationError`): a dataset that is unknown or missing from the `anfra-datasets` tag, unknown filter field, duplicate name, invalid mapping, disabled capability. | Fix the declaring line it names, or the tag. It surfaces as an uncaught error in the console. |
 | `query_invalid` | user | Stored on `query.error`: the server refused the AQL, a mapped field or an operator. | Read the message, which names the AQL problem or the bad entry (`filters[0].field`); fix the AQL or the mapping. |
 | `query_failed` | user | Stored on `query.error`: the query ran and failed, a data source error included. | Read the message; fix the AQL, or show the message. |
-| `forbidden` / `unauthenticated` | user | This reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has / their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
+| `forbidden` / `unauthenticated` | user | `forbidden`: this reader can't see the data, or the `anfra-datasets` tag lists a name no dataset has. `unauthenticated`: their session is gone. | Render "no access" or "sign in again", not a failure. If the author gets `forbidden` too, check the name in the tag. |
 | `invalid_request` | client | A call the app made wrong, such as a query on a dataset the app wasn't given. | Fix the call it names. |
 | `connection_failed`, `internal_server_error`, `call_failed` | server | The server couldn't be reached, or failed. | Show "couldn't load" with a Retry that calls `app.execute()`, which reruns only the failed queries. |
 
