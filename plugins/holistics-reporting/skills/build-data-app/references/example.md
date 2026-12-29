@@ -38,6 +38,7 @@ A complete app in the default Holistics look. Save it as an `.html` file without
       });
     })();
   </script>
+  <meta name="anfra-datasets" content="ecommerce">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sales Overview</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css"
@@ -361,7 +362,12 @@ A complete app in the default Holistics look. Save it as an `.html` file without
         return option;
       }));
       regionBox.refresh();
-    }).catch((err) => console.error('Could not load region options', err));
+    }).catch((err) => {
+      let message = "Couldn't load regions";
+      if (err.code === 'forbidden') message = "You don't have access to this data";
+      regionList.dataset.empty = message;
+      console.error('Could not load region options', err);
+    });
     regionBox.addEventListener('change', (event) => {
       const values = Array.isArray(event.detail.value) ? event.detail.value : [];
       region.setCondition({ operator: 'is', values });

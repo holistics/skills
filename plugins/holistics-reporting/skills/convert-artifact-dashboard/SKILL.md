@@ -56,19 +56,21 @@ more and adds bugs.
 
 The Data App document is, in order:
 
-1. `<script src>` for d3, which the Data App does not provide:
+1. The dataset tag, such as `<meta name="anfra-datasets" content="ecommerce">`, listing the datasets
+   the adapter's queries and filters use, as `build-data-app`'s Dataset list says.
+2. `<script src>` for d3, which the Data App does not provide:
    `<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>`.
-2. A `<style>` defining the theme tokens the page reads (`--color-fg`, `--color-fg-muted`,
+3. A `<style>` defining the theme tokens the page reads (`--color-fg`, `--color-fg-muted`,
    `--color-bg`, `--color-panel`, `--color-border-line`, `--color-ok`, `--color-warn`, `--color-bad`,
    `--font-anthropic-sans`, `--font-anthropic-serif`), plus a `body` background.
-3. The adapter below, filled in with this dashboard's queries, calcs and filters.
-4. `<div id="dash-root" data-anfra-container="page">` holding the page's markup, then every
+4. The adapter below, filled in with this dashboard's queries, calcs and filters.
+5. `<div id="dash-root" data-anfra-container="page">` holding the page's markup, then every
    `files/<name>` inlined in the order the page loads them (a `<script src>` naming another file is
    replaced by that file). **Wrap each script's body in `(() => { … })();`**: on the dashboard every
    script ran in its own scope, and two of them declaring the same `const` in one Data App document is a
    `SyntaxError` that stops the page. The dashboard's `data-source` marks do nothing here; add
    `build-data-app`'s Structure marks beside them.
-5. `<script>dash.start();</script>` last.
+6. `<script>dash.start();</script>` last.
 
 ```html
 <script>
