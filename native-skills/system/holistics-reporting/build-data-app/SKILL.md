@@ -1045,7 +1045,12 @@ parts the agreed plan has, restyled to the agreed look.
         return option;
       }));
       regionBox.refresh();
-    }).catch((err) => console.error('Could not load region options', err));
+    }).catch((err) => {
+      let message = "Couldn't load regions";
+      if (err.code === 'forbidden') message = "You don't have access to this data";
+      regionList.dataset.empty = message;
+      console.error('Could not load region options', err);
+    });
     regionBox.addEventListener('change', (event) => {
       const values = Array.isArray(event.detail.value) ? event.detail.value : [];
       region.setCondition({ operator: 'is', values });
