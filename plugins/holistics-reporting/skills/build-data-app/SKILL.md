@@ -141,6 +141,7 @@ The sandbox allows scripts only, has an opaque origin and a content policy:
   `prefers-color-scheme` rather than Basecoat's theme switcher, which stores the mode.
 - Forms, popups, navigation, `<iframe>` and `<base>` are blocked: use buttons and `change`
   listeners, never `<form>`.
+- `navigator.clipboard` is blocked: copy with `document.execCommand('copy')`.
 
 ### Names
 
